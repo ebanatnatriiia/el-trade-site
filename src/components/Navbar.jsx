@@ -17,7 +17,7 @@ export default function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Логотип */}
         <a
-          href="#"
+          href="/"
           className="flex items-center gap-2.5 text-base font-bold tracking-wider text-white sm:text-lg"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-400/40 bg-amber-400/10 text-xs font-extrabold text-amber-400">
