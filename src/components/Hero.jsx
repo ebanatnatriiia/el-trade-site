@@ -1,39 +1,4 @@
-import React, { useState } from 'react'
-
-const TIMEFRAMES = [
-  {
-    label: 'H1',
-    price: '2 748.60',
-    change: '+1.42%',
-    entry: '2 731.00',
-    sl: '2 724.50',
-    tp: '2 754.00',
-    rr: '1 : 3.5',
-    points:
-      'M0,125 L45,118 L85,122 L125,96 L165,102 L210,72 L255,78 L305,42 L350,48 L400,18',
-  },
-  {
-    label: 'H4',
-    price: '2 748.60',
-    change: '+3.18%',
-    entry: '2 705.00',
-    sl: '2 690.00',
-    tp: '2 765.00',
-    rr: '1 : 4.0',
-    points:
-      'M0,135 L50,128 L100,108 L150,114 L200,84 L250,65 L300,70 L350,35 L400,14',
-  },
-  {
-    label: 'D1',
-    price: '2 748.60',
-    change: '+6.85%',
-    entry: '2 640.00',
-    sl: '2 612.00',
-    tp: '2 780.00',
-    rr: '1 : 5.0',
-    points: 'M0,140 L60,120 L115,126 L175,92 L230,86 L290,54 L345,38 L400,12',
-  },
-]
+import React, { useEffect, useRef } from 'react'
 
 const STATS = [
   { value: '6+ лет', label: 'фокуса исключительно на XAU/USD' },
@@ -41,9 +6,57 @@ const STATS = [
   { value: '1 200+', label: 'выпускников прошли практику' },
 ]
 
-export default function Hero() {
-  const [activeTf, setActiveTf] = useState(TIMEFRAMES[0])
+function TradingViewMiniWidget({
+  symbol = 'OANDA:XAUUSD',
+  height = 240,
+  dateRange = '1M',
+  locale = 'ru',
+}) {
+  const containerRef = useRef(null)
 
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    container.innerHTML = ''
+
+    const widgetTarget = document.createElement('div')
+    widgetTarget.className = 'tradingview-widget-container__widget'
+    container.appendChild(widgetTarget)
+
+    const script = document.createElement('script')
+    script.src =
+      'https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js'
+    script.type = 'text/javascript'
+    script.async = true
+    script.innerHTML = JSON.stringify({
+      symbol,
+      width: '100%',
+      height,
+      locale,
+      dateRange,
+      colorTheme: 'dark',
+      isTransparent: true,
+      autosize: false,
+      largeChartUrl: '',
+    })
+
+    container.appendChild(script)
+
+    return () => {
+      container.innerHTML = ''
+    }
+  }, [symbol, height, dateRange, locale])
+
+  return (
+    <div
+      ref={containerRef}
+      className="tradingview-widget-container w-full overflow-hidden rounded-xl"
+    />
+  )
+}
+
+export default function Hero() {
   return (
     <section className="relative overflow-hidden border-b border-white/10 pt-10 pb-16 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
       {/* Фоновая сетка и золотое радиальное свечение */}
@@ -112,155 +125,25 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Правая колонка: интерактивная карточка сетапа XAU/USD */}
+          {/* Правая колонка: виджет мини-графика TradingView */}
           <div className="lg:col-span-5">
-            <div className="relative rounded-2xl border border-white/10 bg-zinc-900/80 p-5 shadow-2xl backdrop-blur-md sm:p-6">
-              {/* Верхняя строка терминала */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-4">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-base font-bold text-white sm:text-lg">
-                      XAU / USD
-                    </span>
-                    <span className="rounded bg-emerald-500/15 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-400">
-                      {activeTf.change}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-zinc-400">
-                    Gold Spot / US Dollar
-                  </p>
-                </div>
-
-                {/* Переключатель таймфреймов */}
-                <div className="flex items-center rounded-lg border border-white/10 bg-zinc-950 p-1">
-                  {TIMEFRAMES.map((tf) => (
-                    <button
-                      key={tf.label}
-                      type="button"
-                      onClick={() => setActiveTf(tf)}
-                      className={`rounded-md px-2.5 py-1 font-mono text-xs font-semibold transition ${
-                        activeTf.label === tf.label
-                          ? 'bg-amber-400 text-zinc-950'
-                          : 'text-zinc-400 hover:text-white'
-                      }`}
-                    >
-                      {tf.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Текущая котировка */}
-              <div className="mt-4 flex items-baseline justify-between">
-                <div>
-                  <span className="text-xs uppercase tracking-wider text-zinc-500">
-                    Котировка
-                  </span>
-                  <div className="font-mono text-2xl font-bold text-white sm:text-3xl">
-                    ${activeTf.price}
-                  </div>
-                </div>
+            <div className="relative rounded-2xl border border-white/10 bg-zinc-900/80 p-4 shadow-2xl backdrop-blur-md sm:p-5">
+              <div className="mb-3 flex items-center justify-between px-1">
+                <span className="text-xs font-medium text-zinc-400">
+                  Живой график • TradingView
+                </span>
                 <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  London / NY Session
+                  Live
                 </span>
               </div>
 
-              {/* Векторный график */}
-              <div className="mt-4 overflow-hidden rounded-xl border border-white/5 bg-zinc-950/90 p-3">
-                <svg
-                  viewBox="0 0 400 150"
-                  className="h-36 w-full overflow-visible sm:h-40"
-                  preserveAspectRatio="none"
-                >
-                  <defs>
-                    <linearGradient id="goldArea" x1="0" y1="0" x2="0" y2="1">
-                      <stop
-                        offset="0%"
-                        stopColor="#fbbf24"
-                        stopOpacity="0.32"
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="#fbbf24"
-                        stopOpacity="0.0"
-                      />
-                    </linearGradient>
-                  </defs>
-
-                  {/* Горизонтальные уровни */}
-                  <line
-                    x1="0"
-                    y1="35"
-                    x2="400"
-                    y2="35"
-                    stroke="rgba(255,255,255,0.06)"
-                    strokeDasharray="4 4"
-                  />
-                  <line
-                    x1="0"
-                    y1="80"
-                    x2="400"
-                    y2="80"
-                    stroke="rgba(255,255,255,0.06)"
-                    strokeDasharray="4 4"
-                  />
-                  <line
-                    x1="0"
-                    y1="125"
-                    x2="400"
-                    y2="125"
-                    stroke="rgba(255,255,255,0.06)"
-                    strokeDasharray="4 4"
-                  />
-
-                  {/* Заливка под графиком */}
-                  <path
-                    d={`${activeTf.points} L400,150 L0,150 Z`}
-                    fill="url(#goldArea)"
-                  />
-
-                  {/* Линия цены */}
-                  <path
-                    d={activeTf.points}
-                    fill="none"
-                    stroke="#fbbf24"
-                    strokeWidth="3"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
-
-              {/* Параметры торгового сетапа */}
-              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-lg border border-white/5 bg-zinc-950/70 p-2.5">
-                  <div className="text-[11px] text-zinc-500">Точка входа</div>
-                  <div className="mt-0.5 font-mono text-xs font-semibold text-zinc-200">
-                    {activeTf.entry}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-white/5 bg-zinc-950/70 p-2.5">
-                  <div className="text-[11px] text-zinc-500">Stop Loss</div>
-                  <div className="mt-0.5 font-mono text-xs font-semibold text-rose-400">
-                    {activeTf.sl}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-white/5 bg-zinc-950/70 p-2.5">
-                  <div className="text-[11px] text-zinc-500">Take Profit</div>
-                  <div className="mt-0.5 font-mono text-xs font-semibold text-emerald-400">
-                    {activeTf.tp}
-                  </div>
-                </div>
-                <div className="rounded-lg border border-amber-400/20 bg-amber-400/5 p-2.5">
-                  <div className="text-[11px] text-amber-300/80">
-                    Risk / Reward
-                  </div>
-                  <div className="mt-0.5 font-mono text-xs font-bold text-amber-400">
-                    {activeTf.rr}
-                  </div>
-                </div>
-              </div>
+              <TradingViewMiniWidget
+                symbol="OANDA:XAUUSD"
+                height={240}
+                dateRange="1M"
+                locale="ru"
+              />
             </div>
           </div>
         </div>
