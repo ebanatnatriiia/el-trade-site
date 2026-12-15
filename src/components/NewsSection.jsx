@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 const NEWS_ITEMS = [
   {
@@ -37,67 +37,158 @@ const NEWS_ITEMS = [
   },
 ]
 
+function TradingViewEconomicCalendar({ height = 520 }) {
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+
+    container.innerHTML = ''
+
+    const widgetBox = document.createElement('div')
+    widgetBox.className = 'tradingview-widget-container__widget'
+    container.appendChild(widgetBox)
+
+    const script = document.createElement('script')
+    script.src =
+      'https://s3.tradingview.com/external-embedding/embed-widget-events.js'
+    script.type = 'text/javascript'
+    script.async = true
+    script.innerHTML = JSON.stringify({
+      colorTheme: 'dark',
+      isTransparent: true,
+      width: '100%',
+      height,
+      locale: 'ru',
+      importanceFilter: '0,1',
+      countryFilter: 'us,eu,gb',
+    })
+
+    container.appendChild(script)
+
+    return () => {
+      container.innerHTML = ''
+    }
+  }, [height])
+
+  return (
+    <div
+      ref={containerRef}
+      className="tradingview-widget-container w-full overflow-hidden rounded-xl"
+    />
+  )
+}
+
 export default function NewsSection() {
   const [selectedNews, setSelectedNews] = useState(null)
+  const [activeTab, setActiveTab] = useState('calendar') // 'calendar' | 'articles'
 
   return (
     <section id="news" className="border-t border-white/10 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Заголовок секции */}
+        {/* Заголовок секции + переключатель вкладок */}
         <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-2xl">
             <p className="text-xs font-bold tracking-widest text-amber-400 uppercase">
-              Лента и обзоры
+              Макро-радар и обзоры
             </p>
             <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
-              Новости рынка золота и обновления школы
+              Экономический календарь и аналитика XAU/USD
             </h2>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
+              Следите за выходом NFP, CPI и решений ФРС в реальном времени или
+              читайте разборы торговых сценариев от команды EL TRADE.
+            </p>
           </div>
-          <p className="max-w-md text-sm text-zinc-400">
-            Короткие разборы рыночного контекста, торговых ошибок и анонсы новых
-            потоков.
-          </p>
+
+          {/* Переключатель: Календарь / Статьи школы */}
+          <div className="inline-flex w-full rounded-xl border border-white/10 bg-zinc-900/90 p-1 sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setActiveTab('calendar')}
+              className={`flex-1 rounded-lg px-4 py-2 text-xs font-semibold transition sm:flex-initial sm:text-sm ${
+                activeTab === 'calendar'
+                  ? 'bg-amber-400 text-zinc-950 shadow-sm'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              Календарь новостей (Live)
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab('articles')}
+              className={`flex-1 rounded-lg px-4 py-2 text-xs font-semibold transition sm:flex-initial sm:text-sm ${
+                activeTab === 'articles'
+                  ? 'bg-amber-400 text-zinc-950 shadow-sm'
+                  : 'text-zinc-400 hover:text-white'
+              }`}
+            >
+              Разборы и анонсы
+            </button>
+          </div>
         </div>
 
-        {/* Сетка новостей: 1 колонка на мобилке, 3 на десктопе */}
-        <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
-          {NEWS_ITEMS.map((item) => (
-            <article
-              key={item.id}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-zinc-900/50 p-6 transition hover:border-amber-400/40 hover:bg-zinc-900/90"
-            >
-              <div>
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 font-semibold text-amber-300">
-                    {item.category}
-                  </span>
-                  <span className="font-mono text-zinc-500">
-                    {item.date} • {item.readTime}
-                  </span>
+        {/* Контент вкладки 1: Экономический календарь TradingView */}
+        {activeTab === 'calendar' && (
+          <div className="mt-10 rounded-2xl border border-white/10 bg-zinc-900/60 p-4 shadow-2xl sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="text-xs font-semibold text-zinc-200 sm:text-sm">
+                  Ключевые события США, ЕС и Великобритании (влияние на золото)
+                </span>
+              </div>
+              <span className="font-mono text-xs text-zinc-500">
+                Источник: TradingView
+              </span>
+            </div>
+
+            <TradingViewEconomicCalendar height={520} />
+          </div>
+        )}
+
+        {/* Контент вкладки 2: Карточки разборов и новостей школы */}
+        {activeTab === 'articles' && (
+          <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {NEWS_ITEMS.map((item) => (
+              <article
+                key={item.id}
+                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-zinc-900/50 p-6 transition hover:border-amber-400/40 hover:bg-zinc-900/90"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2.5 py-1 font-semibold text-amber-300">
+                      {item.category}
+                    </span>
+                    <span className="font-mono text-zinc-500">
+                      {item.date} • {item.readTime}
+                    </span>
+                  </div>
+
+                  <h3 className="mt-5 text-lg font-bold leading-snug text-white sm:text-xl">
+                    {item.title}
+                  </h3>
+
+                  <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                    {item.summary}
+                  </p>
                 </div>
 
-                <h3 className="mt-5 text-lg font-bold leading-snug text-white sm:text-xl">
-                  {item.title}
-                </h3>
-
-                <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-                  {item.summary}
-                </p>
-              </div>
-
-              <div className="mt-6 border-t border-white/10 pt-4">
-                <button
-                  type="button"
-                  onClick={() => setSelectedNews(item)}
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300"
-                >
-                  <span>Читать заметку</span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
+                <div className="mt-6 border-t border-white/10 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNews(item)}
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-amber-400 transition hover:text-amber-300"
+                  >
+                    <span>Читать заметку</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Модальное окно чтения полной новости */}
