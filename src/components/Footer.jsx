@@ -2,6 +2,13 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { COURSES } from '../data/coursesData'
 
+const CONTACTS = {
+  telegramUrl: 'https://t.me/eltradesignals', // Замени на актуальную ссылку канала/менеджера
+  instagramUrl: 'https://www.instagram.com/eltrade.academy/', // Замени на актуальный Instagram
+  phoneDisplay: '+996 (771) 00-70-00', // Замени на свой номер
+  phoneHref: 'tel:+996771007000', // Номер в формате +... без пробелов и скобок
+}
+
 function scrollToHashIfPresent(url = '') {
   const hashIndex = url.indexOf('#')
   if (hashIndex === -1) return
@@ -104,6 +111,55 @@ function SantaHat({ className = '' }) {
   )
 }
 
+function TelegramIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M21.9 4.6c.3-1.2-.8-2.2-2-1.7L2.6 9.7c-1.2.5-1.2 2.2.1 2.6l4.4 1.4 1.7 5.3c.3 1 1.6 1.3 2.4.6l2.5-2.3 4.8 3.5c.9.7 2.2.2 2.4-.9l3-15.3ZM8.9 13.1l9.2-5.8c.2-.1.4.2.2.3l-7.5 6.9-.3 3.2-1.6-4.6Z" />
+    </svg>
+  )
+}
+
+function InstagramIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <rect x="2.75" y="2.75" width="18.5" height="18.5" rx="5" />
+      <circle cx="12" cy="12" r="4.1" />
+      <circle cx="17.4" cy="6.6" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function PhoneIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+    </svg>
+  )
+}
+
 export default function Footer({ winterMode = true }) {
   const currentYear = new Date().getFullYear()
 
@@ -116,7 +172,7 @@ export default function Footer({ winterMode = true }) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Верхняя сетка футера */}
         <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
-          {/* Бренд и описание */}
+          {/* Бренд, соцсети и контакты */}
           <div className="lg:col-span-4">
             <Link
               to="/"
@@ -151,23 +207,50 @@ export default function Footer({ winterMode = true }) {
               на системной торговле золотом (XAU/USD).
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-3">
+            {/* Привлекательные кнопки соцсетей */}
+            <div className="mt-5 flex flex-wrap gap-2.5">
               <a
-                href="https://t.me/"
+                href={CONTACTS.telegramUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="rounded-xl border border-white/10 bg-zinc-900 px-3.5 py-2 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/40 hover:text-amber-400"
+                className="group inline-flex items-center gap-2 rounded-xl border border-sky-400/35 bg-gradient-to-r from-sky-500/20 to-sky-400/10 px-4 py-2.5 text-xs font-bold text-sky-200 shadow-lg shadow-sky-500/10 transition hover:-translate-y-0.5 hover:border-sky-300/60 hover:from-sky-500/30 hover:to-sky-400/20 hover:text-white"
               >
-                Telegram канал
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-sky-400/20 text-sky-300 transition group-hover:bg-sky-400 group-hover:text-zinc-950">
+                  <TelegramIcon className="h-3.5 w-3.5" />
+                </span>
+                <span>Telegram канал</span>
               </a>
-              <Link
-                to="/#enroll"
-                onClick={() => scrollToHashIfPresent('/#enroll')}
-                className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3.5 py-2 text-xs font-semibold text-amber-300 transition hover:bg-amber-400 hover:text-zinc-950"
+
+              <a
+                href={CONTACTS.instagramUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="group inline-flex items-center gap-2 rounded-xl border border-pink-400/30 bg-gradient-to-r from-pink-500/15 via-rose-500/10 to-amber-400/10 px-4 py-2.5 text-xs font-bold text-zinc-200 transition hover:-translate-y-0.5 hover:border-pink-400/55 hover:from-pink-500/25 hover:to-amber-400/20 hover:text-white"
               >
-                Записаться на курс
-              </Link>
+                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-pink-500/20 text-pink-300 transition group-hover:bg-gradient-to-tr group-hover:from-amber-400 group-hover:via-pink-500 group-hover:to-purple-500 group-hover:text-white">
+                  <InstagramIcon className="h-3.5 w-3.5" />
+                </span>
+                <span>Instagram</span>
+              </a>
             </div>
+
+            {/* Номер телефона для связи */}
+            <a
+              href={CONTACTS.phoneHref}
+              className="group mt-3 flex w-fit items-center gap-3 rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 transition hover:border-amber-400/40 hover:bg-zinc-900"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/10 text-amber-400 transition group-hover:bg-amber-400 group-hover:text-zinc-950">
+                <PhoneIcon className="h-4 w-4" />
+              </span>
+              <div className="leading-tight">
+                <div className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  Телефон для связи
+                </div>
+                <div className="mt-0.5 font-mono text-sm font-bold text-zinc-200 transition group-hover:text-amber-300">
+                  {CONTACTS.phoneDisplay}
+                </div>
+              </div>
+            </a>
           </div>
 
           {/* Навигация */}
@@ -205,20 +288,20 @@ export default function Footer({ winterMode = true }) {
               </li>
               <li>
                 <Link
-                  to="/#reviews"
-                  onClick={() => scrollToHashIfPresent('/#reviews')}
-                  className="transition hover:text-amber-400"
-                >
-                  Отзывы учеников
-                </Link>
-              </li>
-              <li>
-                <Link
                   to="/#news"
                   onClick={() => scrollToHashIfPresent('/#news')}
                   className="transition hover:text-amber-400"
                 >
                   Новости и аналитика
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/#reviews"
+                  onClick={() => scrollToHashIfPresent('/#reviews')}
+                  className="transition hover:text-amber-400"
+                >
+                  Отзывы учеников
                 </Link>
               </li>
               <li>

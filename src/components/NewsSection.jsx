@@ -62,7 +62,7 @@ function TradingViewEconomicCalendar({ height = 520 }) {
       height,
       locale: 'ru',
       importanceFilter: '0,1',
-      countryFilter: 'us,eu,gb',
+      countryFilter: 'us',
     })
 
     container.appendChild(script)
@@ -136,7 +136,7 @@ export default function NewsSection() {
               <div className="flex items-center gap-2">
                 <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
                 <span className="text-xs font-semibold text-zinc-200 sm:text-sm">
-                  Ключевые события США, ЕС и Великобритании (влияние на золото)
+                  Ключевые события США / USD (влияние на золото)
                 </span>
               </div>
               <span className="font-mono text-xs text-zinc-500">

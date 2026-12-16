@@ -43,11 +43,11 @@ export default function App() {
 
   const promoConfig = {
     isActive: true, // Поставь false, когда объявление не нужно
-    badge: 'НОВЫЙ ПОТОК',
-    text: 'Практикум по торговле золотом XAU/USD — старт набора',
-    targetDate: '2026-12-25T18:00:00',
-    ctaText: 'Записаться',
-    ctaLink: '/#enroll',
+    badge: 'НАБОР PREMIUM',
+    text: 'Открыт набор на онлайн и офлайн формат Premium по XAU/USD',
+    targetDate: '2026-12-24T23:59:59',
+    ctaText: 'Занять место',
+    ctaLink: '/?course=premium#enroll',
   }
 
   // const promoConfig = {

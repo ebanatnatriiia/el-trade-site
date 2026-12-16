@@ -1,13 +1,13 @@
-import React, { useState } from 'react'
+import React from 'react'
 
 const DEFAULT_CONFIG = {
   eyebrow: 'ПАРТНЁРСКАЯ ПЛОЩАДКА ДЛЯ XAU/USD',
   title: 'Торговый счёт на Libertex по ссылке сообщества',
   description:
-    'Если вам нужна платформа для отработки логики по золоту и валютным парам, можно открыть счёт по нашей реферальной ссылке или применить промокод при регистрации.',
-  promoCode: 'ELTRADE',
+    'Если вам нужна удобная платформа для отработки логики по золоту и валютным парам, зарегистрируйте счёт по нашей партнёрской ссылке и приступайте к практике.',
   referralUrl: 'https://libertex.org/', // Замени на свою актуальную реферальную ссылку
-  ctaText: 'Открыть счёт в Libertex',
+  ctaText: 'Перейти и открыть счёт',
+  ctaSubtext: 'Регистрация займёт пару минут по прямой ссылке сообщества',
   highlights: [
     'Быстрый старт и удобный терминал для анализа графиков',
     'Единый счёт под практикумы и разборы сессий',
@@ -19,20 +19,7 @@ export default function LibertexPartnerSection({
   config = DEFAULT_CONFIG,
   className = '',
 }) {
-  const [copied, setCopied] = useState(false)
-
   const data = { ...DEFAULT_CONFIG, ...config }
-
-  const handleCopyCode = async () => {
-    if (!data.promoCode) return
-    try {
-      await navigator.clipboard.writeText(data.promoCode)
-      setCopied(true)
-      setTimeout(() => setCopied(false), 2000)
-    } catch {
-      setCopied(false)
-    }
-  }
 
   return (
     <section
@@ -72,36 +59,42 @@ export default function LibertexPartnerSection({
               </ul>
             </div>
 
-            {/* Правая часть: промокод + кнопка перехода */}
+            {/* Правая часть: карточка с переходом по реферальной ссылке */}
             <div className="lg:col-span-5">
               <div className="rounded-2xl border border-white/10 bg-zinc-950/90 p-5 sm:p-6">
-                {data.promoCode && (
-                  <div>
-                    <div className="text-xs font-semibold tracking-wider text-zinc-400 uppercase">
-                      Промокод при регистрации
-                    </div>
-                    <div className="mt-2 flex items-center justify-between gap-3 rounded-xl border border-amber-400/30 bg-amber-400/5 px-4 py-3">
-                      <span className="font-mono text-base font-extrabold tracking-widest text-amber-300 sm:text-lg">
-                        {data.promoCode}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleCopyCode}
-                        className="rounded-lg border border-white/10 bg-zinc-900 px-3 py-1.5 text-xs font-semibold text-zinc-200 transition hover:border-amber-400/40 hover:text-amber-300"
-                      >
-                        {copied ? 'Скопировано' : 'Копировать'}
-                      </button>
-                    </div>
-                  </div>
-                )}
+                <div className="flex items-center justify-between">
+                  <span className="font-mono text-xs font-bold tracking-widest text-amber-400 uppercase">
+                    LIBERTEX
+                  </span>
+                  <span className="rounded-full border border-emerald-400/25 bg-emerald-400/10 px-2.5 py-0.5 text-[11px] font-medium text-emerald-300">
+                    Прямая ссылка
+                  </span>
+                </div>
+
+                <p className="mt-3 text-xs leading-relaxed text-zinc-400 sm:text-sm">
+                  {data.ctaSubtext}
+                </p>
 
                 <a
                   href={data.referralUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-4 flex w-full items-center justify-center rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-500/10 transition hover:bg-amber-300"
+                  className="group mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-amber-400 px-5 py-3.5 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-500/10 transition hover:bg-amber-300"
                 >
-                  {data.ctaText}
+                  <span>{data.ctaText}</span>
+                  <svg
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  >
+                    <path d="M6 14L14 6" />
+                    <path d="M7 6h7v7" />
+                  </svg>
                 </a>
 
                 <p className="mt-3 text-[11px] leading-relaxed text-zinc-500">
