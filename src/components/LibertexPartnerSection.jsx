@@ -5,7 +5,7 @@ const DEFAULT_CONFIG = {
   title: 'Торговый счёт на Libertex по ссылке сообщества',
   description:
     'Если вам нужна удобная платформа для отработки логики по золоту и валютным парам, зарегистрируйте счёт по нашей партнёрской ссылке и приступайте к практике.',
-  referralUrl: 'https://libertex.org/', // Замени на свою актуальную реферальную ссылку
+  referralUrl: 'https://forexclub-ib.com/visit/?bta=78940&nci=22663',
   ctaText: 'Перейти и открыть счёт',
   ctaSubtext: 'Регистрация займёт пару минут по прямой ссылке сообщества',
   highlights: [
@@ -19,7 +19,11 @@ export default function LibertexPartnerSection({
   config = DEFAULT_CONFIG,
   className = '',
 }) {
-  const data = { ...DEFAULT_CONFIG, ...config }
+  const data = {
+    ...DEFAULT_CONFIG,
+    ...config,
+    referralUrl: config?.referralUrl || DEFAULT_CONFIG.referralUrl,
+  }
 
   return (
     <section

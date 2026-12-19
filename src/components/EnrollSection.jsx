@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { COURSES } from '../data/coursesData'
+import { getCoursePriceForFormat } from '../utils/coursePricing'
 
 export default function EnrollSection() {
   const location = useLocation()
@@ -19,22 +20,36 @@ export default function EnrollSection() {
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
 
-  // Автоподстановка курса из state роутера или URL (?course=...)
+  // Автоподстановка курса и формата из state роутера или URL (?course=...&format=...)
   useEffect(() => {
     const params = new URLSearchParams(location.search)
-    const fromQuery = params.get('course')
-    const fromState = location.state?.courseSlug
-    const targetSlug = fromState || fromQuery
+    const fromQueryCourse = params.get('course')
+    const fromQueryFormat = params.get('format')
+    const fromStateCourse = location.state?.courseSlug
+    const fromStateFormat = location.state?.format
 
-    if (targetSlug && COURSES.some((c) => c.slug === targetSlug)) {
-      setFormData((prev) => ({ ...prev, courseSlug: targetSlug }))
-    }
+    const targetSlug = fromStateCourse || fromQueryCourse
+    const targetFormat = fromStateFormat || fromQueryFormat
+
+    setFormData((prev) => ({
+      ...prev,
+      ...(targetSlug && COURSES.some((c) => c.slug === targetSlug)
+        ? { courseSlug: targetSlug }
+        : {}),
+      ...(targetFormat === 'Онлайн' || targetFormat === 'Оффлайн'
+        ? { format: targetFormat }
+        : {}),
+    }))
   }, [location.search, location.state])
 
   function handleChange(e) {
     const { name, value } = e.target
     setFormData((prev) => ({ ...prev, [name]: value }))
   }
+
+  const chosenCourse =
+    COURSES.find((c) => c.slug === formData.courseSlug) || COURSES[0]
+  const chosenPrice = getCoursePriceForFormat(chosenCourse, formData.format)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -59,7 +74,10 @@ export default function EnrollSection() {
       const response = await fetch(`${apiUrl}/api/leads`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          totalAmount: chosenPrice.amount,
+        }),
       })
 
       const data = await response.json()
@@ -74,8 +92,6 @@ export default function EnrollSection() {
       setSubmitting(false)
     }
   }
-
-  const chosenCourse = COURSES.find((c) => c.slug === formData.courseSlug)
 
   return (
     <section
@@ -149,7 +165,11 @@ export default function EnrollSection() {
                     <span className="font-semibold text-amber-400">
                       {chosenCourse?.title || 'обучение'}
                     </span>{' '}
-                    ({formData.format} формат). Свяжемся с вами в Telegram (
+                    ({formData.format} формат,{' '}
+                    <span className="font-mono font-semibold text-white">
+                      {chosenPrice.formatted}
+                    </span>
+                    ). Свяжемся с вами в Telegram (
                     <span className="font-mono text-zinc-200">
                       {formData.telegram}
                     </span>
@@ -270,11 +290,17 @@ export default function EnrollSection() {
                       onChange={handleChange}
                       className="mt-1.5 w-full rounded-2xl border border-white/10 bg-zinc-900/90 px-4 py-3.5 text-sm text-white outline-none transition focus:border-amber-400"
                     >
-                      {COURSES.map((course) => (
-                        <option key={course.slug} value={course.slug}>
-                          {course.title} ({course.price})
-                        </option>
-                      ))}
+                      {COURSES.map((course) => {
+                        const p = getCoursePriceForFormat(
+                          course,
+                          formData.format,
+                        )
+                        return (
+                          <option key={course.slug} value={course.slug}>
+                            {course.title} ({p.formatted})
+                          </option>
+                        )
+                      })}
                     </select>
                   </div>
 

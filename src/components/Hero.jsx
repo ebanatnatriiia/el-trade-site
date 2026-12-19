@@ -3,7 +3,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 const STATS = [
   { value: '6+ лет', label: 'фокуса исключительно на XAU/USD' },
   { value: '1 : 3.4', label: 'средний риск-профиль сделок' },
-  { value: '1 200+', label: 'выпускников прошли практику' },
+  { value: '120+', label: 'выпускников прошли практику' },
 ]
 
 function TradingViewDefaultMiniWidget({
