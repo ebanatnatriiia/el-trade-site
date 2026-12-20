@@ -7,6 +7,11 @@ const CONTACTS = {
   instagramUrl: 'https://www.instagram.com/eltrade.academy/', // Замени на актуальный Instagram
   phoneDisplay: '+996 (771) 00-70-00', // Замени на свой номер
   phoneHref: 'tel:+996771007000', // Номер в формате +... без пробелов и скобок
+  addressDisplay:
+    'г. Ош, БЦ JAMBY, ул. С. Супаналиева, 306Б (4 этаж, 403 офис)',
+  twoGisUrl: 'https://2gis.kg/osh/firm/70000001112301047',
+  twoGisEmbedUrl:
+    'https://widgets.2gis.com/widget?type=firmsonmap&options=%7B%22pos%22%3A%7B%22lat%22%3A40.5256%2C%22lon%22%3A72.8015%2C%22zoom%22%3A17%7D%2C%22opt%22%3A%7B%22city%22%3A%22osh%22%7D%2C%22org%22%3A%2270000001112301047%22%7D',
 }
 
 function scrollToHashIfPresent(url = '') {
@@ -59,7 +64,6 @@ function SantaHat({ className = '' }) {
         </linearGradient>
       </defs>
 
-      {/* Красная часть */}
       <path
         d="
           M9 37
@@ -74,7 +78,6 @@ function SantaHat({ className = '' }) {
         fill="url(#footerSantaHatRed)"
       />
 
-      {/* Блик на ткани */}
       <path
         d="M18 29C22 17 31 11 41 13"
         stroke="#ffb1b1"
@@ -83,7 +86,6 @@ function SantaHat({ className = '' }) {
         opacity=".8"
       />
 
-      {/* Нижняя меховая часть */}
       <path
         d="
           M8 35
@@ -97,14 +99,12 @@ function SantaHat({ className = '' }) {
         fill="url(#footerSantaHatWhite)"
       />
 
-      {/* Мягкий мех */}
       <circle cx="10" cy="38" r="4.5" fill="#fff" />
       <circle cx="22" cy="38" r="4.5" fill="#fff" />
       <circle cx="35" cy="38" r="4.5" fill="#fff" />
       <circle cx="48" cy="38" r="4.5" fill="#fff" />
       <circle cx="61" cy="40" r="4" fill="#f5f5f5" />
 
-      {/* Помпон */}
       <circle cx="70" cy="32" r="6.5" fill="#fff" />
       <circle cx="67" cy="29" r="2.5" fill="#fff" />
     </svg>
@@ -160,6 +160,24 @@ function PhoneIcon({ className = 'h-4 w-4' }) {
   )
 }
 
+function MapPinIcon({ className = 'h-4 w-4' }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+      <circle cx="12" cy="10" r="3" />
+    </svg>
+  )
+}
+
 export default function Footer({ winterMode = true }) {
   const currentYear = new Date().getFullYear()
 
@@ -171,7 +189,7 @@ export default function Footer({ winterMode = true }) {
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Верхняя сетка футера */}
-        <div className="grid grid-cols-1 gap-10 pb-12 sm:grid-cols-2 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-10 pb-10 sm:grid-cols-2 lg:grid-cols-12">
           {/* Бренд, соцсети и контакты */}
           <div className="lg:col-span-4">
             <Link
@@ -237,7 +255,7 @@ export default function Footer({ winterMode = true }) {
             {/* Номер телефона для связи */}
             <a
               href={CONTACTS.phoneHref}
-              className="group mt-3 flex w-fit items-center gap-3 rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 transition hover:border-amber-400/40 hover:bg-zinc-900"
+              className="group mt-3 flex w-full max-w-sm items-center gap-3 rounded-xl border border-white/10 bg-zinc-900/80 px-3.5 py-2.5 transition hover:border-amber-400/40 hover:bg-zinc-900"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-amber-400/30 bg-amber-400/10 text-amber-400 transition group-hover:bg-amber-400 group-hover:text-zinc-950">
                 <PhoneIcon className="h-4 w-4" />
@@ -316,7 +334,7 @@ export default function Footer({ winterMode = true }) {
             </ul>
           </div>
 
-          {/* Программы обучения (ссылки на отдельные страницы) */}
+          {/* Программы обучения */}
           <div className="lg:col-span-5">
             <h3 className="text-xs font-bold tracking-wider text-white uppercase">
               Курсы по XAU/USD
@@ -338,6 +356,45 @@ export default function Footer({ winterMode = true }) {
                 </li>
               ))}
             </ul>
+          </div>
+        </div>
+
+        {/* Блок с интерактивной картой 2ГИС */}
+        <div className="mb-8 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/70">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-emerald-400/30 bg-emerald-400/10 text-emerald-400">
+                <MapPinIcon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 leading-tight">
+                <div className="text-[10px] font-semibold tracking-wider text-zinc-500 uppercase">
+                  Наш офис на карте
+                </div>
+                <div className="mt-0.5 truncate text-sm font-bold text-zinc-200">
+                  {CONTACTS.addressDisplay}
+                </div>
+              </div>
+            </div>
+
+            <a
+              href={CONTACTS.twoGisUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-2 text-xs font-extrabold text-emerald-300 transition hover:border-emerald-300 hover:bg-emerald-400 hover:text-zinc-950"
+            >
+              <span>Открыть в 2ГИС</span>
+              <span>↗</span>
+            </a>
+          </div>
+
+          <div className="relative h-80 w-full bg-zinc-900 sm:h-96">
+            <iframe
+              title="Карта офиса EL TRADE в 2ГИС"
+              src={CONTACTS.twoGisEmbedUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-full w-full border-0 brightness-90 contrast-105 transition duration-300 hover:brightness-100"
+            />
           </div>
         </div>
 
