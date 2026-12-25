@@ -1,4 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /crm
+Disallow: /admin
+Disallow: /login
 
-Sitemap: https://eltradeacademy.com/sitemap.xml
+Sitemap: https://www.eltradeacademy.com/sitemap.xml

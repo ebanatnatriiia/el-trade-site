@@ -1,21 +1,82 @@
-import React, { useEffect } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { COURSES } from '../data/coursesData'
+import React, { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { COURSES, getCoursePriceInfo } from '../data/coursesData'
+
+function parseFormatFromQuery(raw) {
+  const value = String(raw || '')
+    .trim()
+    .toLowerCase()
+  if (value === 'онлайн' || value === 'online') return 'online'
+  return 'offline'
+}
 
 export default function CourseDetailPage() {
   const { slug } = useParams()
   const navigate = useNavigate()
+  const [searchParams, setSearchParams] = useSearchParams()
+
   const course = COURSES.find((c) => c.slug === slug)
+  const [mode, setMode] = useState(() =>
+    parseFormatFromQuery(searchParams.get('format')),
+  )
+
+  useEffect(() => {
+    if (!course) return
+
+    const prevTitle = document.title
+    document.title = `${course.title} — Курс по трейдингу XAU/USD | EL TRADE`
+
+    const descTag = document.querySelector('meta[name="description"]')
+    const prevDesc = descTag?.getAttribute('content') || ''
+    if (descTag) {
+      descTag.setAttribute(
+        'content',
+        `${course.shortDesc} Длительность: ${course.duration}. Формат: оффлайн в Оше и онлайн.`,
+      )
+    }
+
+    const canonicalTag = document.querySelector('link[rel="canonical"]')
+    const prevCanonical = canonicalTag?.getAttribute('href') || ''
+    if (canonicalTag) {
+      canonicalTag.setAttribute(
+        'href',
+        `https://www.eltradeacademy.com/courses/${course.slug}`,
+      )
+    }
+
+    return () => {
+      document.title = prevTitle
+      if (descTag && prevDesc) descTag.setAttribute('content', prevDesc)
+      if (canonicalTag && prevCanonical) {
+        canonicalTag.setAttribute('href', prevCanonical)
+      }
+    }
+  }, [course])
+
+  useEffect(() => {
+    setMode(parseFormatFromQuery(searchParams.get('format')))
+  }, [searchParams])
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [slug])
 
+  const isOnline = mode === 'online'
+  const formatLabel = isOnline ? 'Онлайн' : 'Оффлайн'
+  const priceInfo = getCoursePriceInfo(course, isOnline)
+
+  function handleModeChange(nextMode) {
+    setMode(nextMode)
+    const nextLabel = nextMode === 'online' ? 'Онлайн' : 'Оффлайн'
+    setSearchParams({ format: nextLabel }, { replace: true })
+  }
+
   function handleEnrollClick() {
     if (!course) return
 
-    navigate(`/?course=${course.slug}#enroll`, {
-      state: { courseSlug: course.slug },
+    const formatQuery = encodeURIComponent(formatLabel)
+    navigate(`/?course=${course.slug}&format=${formatQuery}#enroll`, {
+      state: { courseSlug: course.slug, format: formatLabel },
     })
 
     setTimeout(() => {
@@ -142,12 +203,48 @@ export default function CourseDetailPage() {
                 Условия участия
               </p>
 
-              <div className="mt-3 flex items-baseline gap-2">
-                <span className="text-4xl font-extrabold text-white">
-                  {course.price}
+              {/* Переключатель формата */}
+              <div className="mt-3 inline-flex rounded-xl border border-white/10 bg-zinc-950/80 p-1">
+                <button
+                  type="button"
+                  onClick={() => handleModeChange('offline')}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    !isOnline
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  Оффлайн
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleModeChange('online')}
+                  className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    isOnline
+                      ? 'bg-amber-400 text-zinc-950'
+                      : 'text-zinc-400 hover:text-white'
+                  }`}
+                >
+                  Онлайн (−$200)
+                </button>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-baseline gap-2.5">
+                {priceInfo.strikeFormatted && (
+                  <span className="font-mono text-base font-medium text-zinc-500 line-through decoration-rose-500/80 decoration-2 tabular-nums">
+                    {priceInfo.strikeFormatted}
+                  </span>
+                )}
+                <span className="font-mono text-4xl font-extrabold text-white tabular-nums">
+                  {priceInfo.formatted}
                 </span>
                 <span className="text-xs text-zinc-400">/ полный курс</span>
               </div>
+
+              <p className="mt-1 text-xs text-zinc-400">
+                Формат: {formatLabel}
+                {isOnline ? ' (скидка $200 от оффлайн)' : ''}
+              </p>
 
               <dl className="mt-6 space-y-3 border-y border-white/10 py-5 text-sm">
                 <div className="flex justify-between gap-4">

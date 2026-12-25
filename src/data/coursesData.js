@@ -147,4 +147,66 @@ export const COURSES = [
     ],
   },
 ]
-  
+
+export const ONLINE_DISCOUNT = 200
+
+export function parseCoursePrice(priceStr) {
+  const raw = String(priceStr || '').trim()
+  const match = raw.match(/^([^\d]*)([\d\s.,]+)(.*)$/)
+  if (!match) {
+    return {
+      prefix: '',
+      suffix: '',
+      target: 0,
+      hasSpaceThousands: raw.includes(' '),
+    }
+  }
+  const [, prefix, numPart, suffix] = match
+  const hasSpaceThousands =
+    /\s/.test(numPart) || numPart.replace(/[^\d]/g, '').length >= 4
+  const cleaned = numPart.replace(/\s+/g, '').replace(',', '.')
+  const target = Number(cleaned)
+  return {
+    prefix,
+    suffix,
+    target: Number.isFinite(target) ? target : 0,
+    hasSpaceThousands,
+  }
+}
+
+export function formatCourseMoney(
+  value,
+  { prefix, suffix, hasSpaceThousands },
+) {
+  const rounded = Math.max(0, Math.round(value))
+  const formatted = hasSpaceThousands
+    ? rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+    : String(rounded)
+  return `${prefix}${formatted}${suffix}`
+}
+
+export function getCoursePriceInfo(course, isOnline) {
+  const parsed = parseCoursePrice(course?.price)
+  const target = isOnline
+    ? Math.max(0, parsed.target - ONLINE_DISCOUNT)
+    : parsed.target
+
+  let strikeFormatted = null
+  if (course?.oldPrice) {
+    const parsedOld = parseCoursePrice(course.oldPrice) 
+    const oldTarget = isOnline
+      ? Math.max(0, parsedOld.target - ONLINE_DISCOUNT)
+      : parsedOld.target
+    strikeFormatted = formatCourseMoney(oldTarget, parsedOld)
+  } else if (target > 0) {
+    const inflated = Math.round((target * 1.25) / 10) * 10
+    strikeFormatted = formatCourseMoney(inflated, parsed)
+  }
+
+  return {
+    ...parsed,
+    target,
+    formatted: formatCourseMoney(target, parsed),
+    strikeFormatted,
+  }
+}

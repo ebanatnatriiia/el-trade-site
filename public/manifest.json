@@ -1,20 +1,25 @@
 {
-	"short_name": "El-Trade",
-	"name": "El-Trade - Профессиональная академия трейдинга",
-	"icons": [
-		{
-			"src": "/logo-192x192.png",
-			"sizes": "192x192",
-			"type": "image/png"
-		},
-		{
-			"src": "/logo-512x512.png",
-			"sizes": "512x512",
-			"type": "image/png"
-		}
-	],
-	"start_url": "/",
-	"display": "standalone",
-	"theme_color": "#000000",
-	"background_color": "#ffffff"
+  "short_name": "EL TRADE",
+  "name": "EL TRADE — Академия трейдинга XAU/USD (Ош и Онлайн)",
+  "description": "Обучение системному трейдингу золотом (XAU/USD) оффлайн в г. Ош (БЦ JAMBY) и онлайн от академии EL TRADE.",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/logo-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#09090b",
+  "background_color": "#09090b"
 }
